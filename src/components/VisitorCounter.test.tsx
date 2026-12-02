@@ -1,48 +1,42 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VisitorCounter } from './VisitorCounter';
 
 describe('VisitorCounter', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
-  it('shows loading state then displays the fetched GoatCounter TOTAL count with icon', async () => {
-    let resolveFetch!: (value: Response) => void;
-    const fetchPromise = new Promise<Response>((resolve) => {
-      resolveFetch = resolve;
-    });
-
-    vi.spyOn(globalThis, 'fetch').mockReturnValue(fetchPromise);
-
+  it('renders the redesigned Total Visitors counter with eye icon and Toolszu tracker image', () => {
     render(<VisitorCounter />);
 
-    const status = screen.getByRole('status');
-    expect(status).toHaveAttribute('aria-label', 'Loading total visitors');
-    expect(screen.getByText('Visitors')).toBeInTheDocument();
-    expect(status.querySelector('svg')).not.toBeNull();
+    expect(screen.getByText('Total Visitors')).toBeInTheDocument();
 
-    resolveFetch(
-      new Response(JSON.stringify({ count: '1,248', count_unique: '1,248' }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      }),
+    const link = screen.getByRole('link', { name: 'Total Visitors' });
+    expect(link).toHaveAttribute('href', 'https://toolszu.com/tools/website-visitor-counter/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link.querySelector('svg')).toBeInTheDocument();
+
+    const img = screen.getByRole('img', { name: 'Total Visitors' });
+    expect(img).toHaveAttribute(
+      'src',
+      'https://toolszu.com/tools/website-visitor-counter/tracker.php?id=3a82cdf483650328ee5bdf0a8a26dd16a3c338cc96aea0ca2a6656e1ce231582',
     );
-
-    await waitFor(() => {
-      expect(screen.getByText('1,248')).toBeInTheDocument();
-    });
-    expect(screen.getByRole('status')).toHaveAttribute('aria-label', 'Total visitors: 1,248');
   });
 
-  it('displays graceful fallback when GoatCounter fetch fails', async () => {
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('Network blocked'));
+  it('does not fetch or poll any visitor-counter API', async () => {
+    vi.useFakeTimers();
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
 
-    render(<VisitorCounter />);
+    const { unmount } = render(<VisitorCounter />);
 
-    await waitFor(() => {
-      expect(screen.getByText('—')).toBeInTheDocument();
+    await act(async () => {
+      vi.advanceTimersByTime(60_000);
     });
-    expect(screen.getByRole('status')).toHaveAttribute('aria-label', 'Visitor count unavailable');
+
+    expect(fetchSpy).not.toHaveBeenCalled();
+    unmount();
   });
 });
