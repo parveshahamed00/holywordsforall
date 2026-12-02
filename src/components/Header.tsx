@@ -1,4 +1,5 @@
 import React from 'react';
+import { VisitorCounter } from './VisitorCounter';
 
 interface HeaderProps {
   onExploreNewQuotes: () => void;
@@ -8,7 +9,11 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onExploreNewQuotes, refreshSpinCount }) => {
   return (
     <header className="border-b border-[#EEEEEE] bg-white">
-      <div className="mx-auto max-w-[1280px] px-4 py-10 text-center sm:px-6 sm:py-14 lg:px-8">
+      <div className="relative mx-auto max-w-[1280px] px-4 pt-5 pb-10 text-center sm:px-6 md:py-14 lg:px-8">
+        <div className="mb-5 flex justify-end md:mb-0 md:absolute md:top-7 md:right-6 lg:right-8">
+          <VisitorCounter />
+        </div>
+
         <h1 className="font-sans text-[28px] font-semibold tracking-tight text-[#202124] sm:text-4xl">
           HolyWordsForAll
         </h1>
